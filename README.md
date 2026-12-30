@@ -67,7 +67,8 @@ model unchanged. The run above took 24 minutes on a laptop CPU. On an NVIDIA GPU
 
 **Evaluation.** Each generated query runs against the example's own database, and its rows are
 compared with the reference. Row order counts only when the reference has `ORDER BY`. Failed
-examples are saved to `evals/<name>_failures.jsonl` for error analysis.
+examples are saved to `evals/<name>_failures.jsonl` for error analysis. It uses vLLM when it is
+installed and Transformers otherwise, so compare only runs with the same engine and settings.
 
 **Safety.** Generated SQL can only read. Writes and `ATTACH` are blocked, and slow queries are
 stopped after two seconds.
@@ -91,7 +92,7 @@ stopped after two seconds.
 │   └── app.py          starts the API and the page
 ├── scripts/            GPU server setup and vLLM server
 ├── notebooks/          Colab: quick demo, full run with vLLM, speed benchmark
-├── docs/               GPU server guide, model card, screenshots
+├── docs/               guides, model card, screenshots
 ├── evals/              saved scores and failed examples
 ├── tests/
 ├── compose.yaml        optional vLLM server in Docker
@@ -149,60 +150,44 @@ The model runs inside the app. To use a vLLM server instead, add
 
 ## Serve with vLLM (optional, NVIDIA GPU)
 
-The app runs without vLLM. If you have an NVIDIA GPU, vLLM can answer many requests at the same time
-by batching them. One server hosts both models: the LoRA adapter is loaded on top of the base model,
-so the base weights are in memory only once.
-
-```mermaid
-flowchart LR
-    U[Web page or REST API] --> V[vLLM server]
-    V --> B[base: Qwen3-0.6B]
-    V --> F[text2sql: Qwen3-0.6B + LoRA adapter]
-```
-
-**With Docker.** You need Docker with the
-[NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html).
-The vLLM image is a download of about 12 GB.
+The app runs without vLLM. With an NVIDIA GPU, vLLM answers many requests at once by batching them,
+and one server hosts both the base and the fine-tuned model.
 
 ```bash
-pip install -e ".[app]" huggingface_hub
 hf download UmairLafir/text2sql-qwen3-0.6b --local-dir outputs/adapter
-
 docker compose up                                      # keep this running
 text2sql app --vllm-url http://127.0.0.1:8000/v1       # in a second terminal
 ```
 
-By default vLLM reserves 85% of the GPU memory. On a shared GPU, use a smaller share:
-`GPU_SHARE=0.3 docker compose up`.
+Setup without Docker, settings, shared GPUs and common problems: [docs/vllm.md](docs/vllm.md).
 
-**Without Docker, on Linux.** Follow [docs/gpu-server.md](docs/gpu-server.md), which also covers
-training and scoring on the GPU.
+## Measure the speed
 
-**No GPU?** Run `notebooks/colab.ipynb` on a Colab GPU. It trains, scores and serves with vLLM.
-
-The server speaks the OpenAI API, so other tools can use it too:
+`text2sql benchmark` compares Transformers with vLLM. It reports requests and tokens per second, the
+time to the first token and the full response time, with up to 64 simulated users.
 
 ```bash
-curl http://127.0.0.1:8000/v1/models
+text2sql benchmark --name transformers --engine hf --requests 30
+text2sql benchmark --name vllm --concurrency 1 8 32 64
 ```
 
-### Measure the speed
+No results are published yet. [Run it on a Colab GPU](https://colab.research.google.com/github/DevoUmair/text2sql-finetune/blob/main/notebooks/benchmark.ipynb), or read how it works in
+[docs/benchmark.md](docs/benchmark.md).
 
-```bash
-text2sql benchmark --name transformers --engine hf --requests 30    # needs the [train] install
-text2sql benchmark --name vllm --concurrency 1 8 32 64              # needs the vLLM server
-```
+## Documentation
 
-Stop one before you start the other, so they don't share the GPU. The benchmark reports requests and
-tokens per second, the time to the first token and the full response time, both as the median (p50)
-and the slowest 5% (p95). Each load level gets new questions, because vLLM caches prompts and repeats
-would look too fast. Results are saved in `evals/benchmarks/`.
+| Guide | What it covers |
+|---|---|
+| [vLLM serving](docs/vllm.md) | Start the server, connect to it, settings, problems |
+| [Speed benchmark](docs/benchmark.md) | Run it, read the numbers, compare fairly |
+| [GPU server](docs/gpu-server.md) | Train, score and serve on a Linux GPU machine |
+| [Model card](docs/model-card.md) | The text shown on the Hugging Face model page |
 
-[Run it on a Colab GPU](https://colab.research.google.com/github/DevoUmair/text2sql-finetune/blob/main/notebooks/benchmark.ipynb).
-No results are published yet.
-
-`text2sql evaluate` uses vLLM when it is installed and Transformers otherwise. Compare only runs
-that used the same engine, `--limit` and `--hard` setting.
+| Notebook | What it does |
+|---|---|
+| [demo](https://colab.research.google.com/github/DevoUmair/text2sql-finetune/blob/main/notebooks/demo.ipynb) | Opens the web page with the published model |
+| [colab](https://colab.research.google.com/github/DevoUmair/text2sql-finetune/blob/main/notebooks/colab.ipynb) | Trains, scores and serves the model from scratch |
+| [benchmark](https://colab.research.google.com/github/DevoUmair/text2sql-finetune/blob/main/notebooks/benchmark.ipynb) | Compares the speed of Transformers and vLLM |
 
 ## Limits
 
@@ -212,7 +197,8 @@ that used the same engine, `--limit` and `--hard` setting.
   with the lowest fares, but its reference query lists every station.
 - The model sees table definitions, not rows, so it can't know that a table stores `'USA'` instead of
   `'United States'`.
-- vLLM serving and 4-bit GPU training are included but have not been run yet.
+- vLLM serving, the GPU benchmark and 4-bit GPU training are included but have not been run on a GPU
+  yet.
 
 ## Development
 

@@ -22,7 +22,9 @@ bash scripts/serve.sh         # keep this running
 To open the page from your laptop, run `ssh -L 7860:127.0.0.1:7860 USER@SERVER` and visit
 http://localhost:7860. Use `tmux` for long steps, so a dropped connection doesn't stop them.
 
-The server speaks the OpenAI API on port 8000. The model names are `base` and `text2sql`.
+The server speaks the OpenAI API on port 8000. The model names are `base` and `text2sql`. See
+[vllm.md](vllm.md) for its settings and Docker setup, and [benchmark.md](benchmark.md) to measure its
+speed.
 
 ## Sharing a GPU
 

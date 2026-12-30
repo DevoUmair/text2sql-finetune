@@ -12,13 +12,27 @@ tags:
   - sqlite
   - lora
   - trl
+widget:
+  - text: Customers in London
+    messages:
+      - role: system
+        content: You translate questions into SQLite queries. Reply with one SELECT query and nothing else.
+      - role: user
+        content: |-
+          Schema:
+          CREATE TABLE customers (id INTEGER, name TEXT, city TEXT);
+
+          Question: Which customers live in London?
 ---
 
 # Text-to-SQL Qwen3-0.6B (LoRA)
 
 A LoRA adapter that improves [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) at turning English
-questions into SQLite queries. Code, evaluation and demo app:
-[GitHub](https://github.com/DevoUmair/text2sql-finetune).
+questions into SQLite queries.
+
+- **Code and documentation:** [github.com/DevoUmair/text2sql-finetune](https://github.com/DevoUmair/text2sql-finetune)
+- **Try it in your browser:** [Colab demo](https://colab.research.google.com/github/DevoUmair/text2sql-finetune/blob/main/notebooks/demo.ipynb)
+- **Serve it with vLLM:** [guide](https://github.com/DevoUmair/text2sql-finetune/blob/main/docs/vllm.md)
 
 **This is an early version**, trained on only 300 examples.
 

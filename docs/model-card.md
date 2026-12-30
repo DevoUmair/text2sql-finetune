@@ -18,7 +18,7 @@ tags:
 
 A LoRA adapter that improves [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) at turning English
 questions into SQLite queries. Code, evaluation and demo app:
-[GitHub](https://github.com/YOUR_GITHUB_NAME/text2sql-finetune).
+[GitHub](https://github.com/DevoUmair/text2sql-finetune).
 
 **This is an early version**, trained on only 300 examples.
 
@@ -46,7 +46,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 base = "Qwen/Qwen3-0.6B"
 tokenizer = AutoTokenizer.from_pretrained(base)
 model = PeftModel.from_pretrained(
-    AutoModelForCausalLM.from_pretrained(base), "YOUR_HF_NAME/text2sql-qwen3-0.6b"
+    AutoModelForCausalLM.from_pretrained(base), "UmairLafir/text2sql-qwen3-0.6b"
 )
 
 schema = "CREATE TABLE customers (id INTEGER, name TEXT, city TEXT);"

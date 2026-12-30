@@ -4,8 +4,8 @@ Ask a question in plain English and get a SQL query that runs. This project fine
 [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), a model small enough for a laptop, and checks
 the improvement by **running** the SQL it writes, not just reading it.
 
-[Model on Hugging Face](https://huggingface.co/YOUR_HF_NAME/text2sql-qwen3-0.6b) ·
-[Live demo](https://huggingface.co/spaces/YOUR_HF_NAME/text2sql)
+[Model on Hugging Face](https://huggingface.co/UmairLafir/text2sql-qwen3-0.6b) ·
+[Live demo](https://huggingface.co/spaces/UmairLafir/text2sql)
 
 ![The base model leaves out the gender column; the fine-tuned model answers correctly](docs/images/app.png)
 
@@ -105,7 +105,7 @@ You need Python 3.11+. Without an NVIDIA GPU, training runs on the CPU and is sl
 commands use part of the data.
 
 ```powershell
-git clone https://github.com/YOUR_GITHUB_NAME/text2sql-finetune
+git clone https://github.com/DevoUmair/text2sql-finetune
 cd text2sql-finetune
 python -m venv .venv
 .venv\Scripts\activate
@@ -127,7 +127,7 @@ text2sql app
 ```
 
 To skip training and use the published model, first run
-`hf download YOUR_HF_NAME/text2sql-qwen3-0.6b --local-dir outputs/adapter`.
+`hf download UmairLafir/text2sql-qwen3-0.6b --local-dir outputs/adapter`.
 
 - **Page:** http://127.0.0.1:7860 shows the base and fine-tuned models side by side. Type your own
   tables and question, or load a test example to see whether each answer is correct.

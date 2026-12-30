@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "text2sql"
+version = "0.1.0"
+description = "Fine-tune, evaluate and serve a small text-to-SQL model"
+readme = "README.md"
+requires-python = ">=3.11"
+
+[project.optional-dependencies]
+train = [
+    "torch",
+    "transformers==5.27.1",
+    "trl==1.21.0",
+    "peft==0.22.0",
+    "accelerate==1.16.0",
+    "datasets==5.2.0",
+    "bitsandbytes; sys_platform == 'linux'",
+]
+app = ["fastapi", "gradio>=6,<7", "openai>=3,<4", "uvicorn"]
+dev = ["httpx", "pytest", "ruff"]
+# Linux + NVIDIA GPU only. Install in its own environment: vLLM pins its own torch.
+vllm = ["vllm==0.36.0"]
+
+[project.scripts]
+text2sql = "text2sql.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

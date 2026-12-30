@@ -1,0 +1,38 @@
+{
+  "name": "base-hard",
+  "engine": "hf",
+  "model": "Qwen/Qwen3-0.6B",
+  "adapter": null,
+  "few_shot": 0,
+  "questions": "hard",
+  "n": 114,
+  "accuracy": 17.5,
+  "interval": [
+    11.7,
+    25.6
+  ],
+  "valid": 71.1,
+  "tokens_per_second": 16.0,
+  "by_complexity": {
+    "multiple_joins": {
+      "n": 8,
+      "accuracy": 12.5
+    },
+    "set operations": {
+      "n": 3,
+      "accuracy": 0.0
+    },
+    "single join": {
+      "n": 67,
+      "accuracy": 20.9
+    },
+    "subqueries": {
+      "n": 16,
+      "accuracy": 25.0
+    },
+    "window functions": {
+      "n": 20,
+      "accuracy": 5.0
+    }
+  }
+}

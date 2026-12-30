@@ -5,7 +5,7 @@ Ask a question in plain English and get a SQL query that runs. This project fine
 the improvement by **running** the SQL it writes, not just reading it.
 
 [Model on Hugging Face](https://huggingface.co/UmairLafir/text2sql-qwen3-0.6b) ·
-[Live demo](https://huggingface.co/spaces/UmairLafir/text2sql)
+[Try it in Colab](https://colab.research.google.com/github/DevoUmair/text2sql-finetune/blob/main/notebooks/demo.ipynb)
 
 ![The base model leaves out the gender column; the fine-tuned model answers correctly](docs/images/app.png)
 
@@ -89,9 +89,8 @@ stopped after two seconds.
 │   ├── ui.py           test page
 │   └── app.py          starts the API and the page
 ├── scripts/            GPU server setup and vLLM server
-├── notebooks/          Colab notebook
+├── notebooks/          Colab: quick demo, and the full run with vLLM
 ├── docs/               GPU server guide, model card, screenshots
-├── space/              Hugging Face demo
 ├── evals/              saved scores and failed examples
 ├── tests/
 └── pyproject.toml      dependencies and tool settings

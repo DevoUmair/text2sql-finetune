@@ -1,1 +1,0 @@
-text2sql[train,app] @ git+https://github.com/DevoUmair/text2sql-finetune

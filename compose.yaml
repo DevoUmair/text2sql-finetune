@@ -1,0 +1,35 @@
+# Optional: serve the base and fine-tuned models with vLLM. Needs an NVIDIA GPU.
+#
+#   docker compose up
+#
+# Settings, for example on a shared GPU: GPU_SHARE=0.3 docker compose up
+services:
+  vllm:
+    image: vllm/vllm-openai:v0.36.0
+    command:
+      - Qwen/Qwen3-0.6B
+      - --served-model-name=base
+      - --enable-lora
+      - --max-lora-rank=64
+      - --lora-modules
+      - text2sql=/adapter
+      - --dtype=half
+      - --max-model-len=2048
+      - --gpu-memory-utilization=${GPU_SHARE:-0.85}
+    ports:
+      # Only reachable from this machine: the server has no login.
+      - "127.0.0.1:${PORT:-8000}:8000"
+    volumes:
+      - ./outputs/adapter:/adapter:ro
+      - huggingface:/root/.cache/huggingface
+    ipc: host
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  huggingface:
